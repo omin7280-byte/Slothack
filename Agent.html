@@ -1,0 +1,919 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ck_Slots-VIP</title>
+    <link rel="icon" href="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQEEp1x0TmEKBTmGFbM9rzBYjjnv9UtRqp9xwzxie0pUA&s=10">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700&family=Exo+2:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Exo 2', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #999e17, #1a092c);
+            color: #e2e8f0;
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+        
+        body::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url('https://i.ibb.co/YB6X4VW4/IMG-20250911-134514-711.jpg') no-repeat center center;
+            background-size: cover;
+            opacity: 0.12;
+            z-index: -1;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 15px;
+        }
+        
+        /* Loading Screen */
+        #loadingScreen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(10, 14, 23, 0.98);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            transition: opacity 0.5s ease-out;
+            padding: 20px;
+        }
+        
+        .loading-content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+        
+        .loading-icon {
+            width: 100px;
+            height: 100px;
+            border-radius: 20px;
+            background: linear-gradient(145deg, #0a0e17, #131a2a);
+            box-shadow: 0 0 30px rgba(100, 70, 255, 0.7);
+            padding: 15px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            animation: pulse 2s infinite alternate;
+            margin-bottom: 25px;
+        }
+        
+        .loading-icon img {
+            width: 70px;
+            height: 70px;
+            border-radius: 15px;
+        }
+        
+        .app-name {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2.2rem;
+            font-weight: bold;
+            text-shadow: 0 0 15px rgba(100, 70, 255, 0.8);
+            letter-spacing: 2px;
+            margin-bottom: 25px;
+            background: linear-gradient(90deg, #4f6afe, #a66ffe, #4f6afe);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: glow 2s infinite alternate;
+        }
+        
+        .progress-container {
+            width: 90%;
+            max-width: 400px;
+            height: 20px;
+            background-color: #0c1425;
+            border-radius: 10px;
+            overflow: hidden;
+            position: relative;
+            box-shadow: 0 0 15px rgba(100, 70, 255, 0.6);
+            margin-bottom: 20px;
+        }
+        
+        .progress-bar {
+            height: 100%;
+            width: 0%;
+            border-radius: 10px;
+            background: linear-gradient(90deg, #4f6afe, #a66ffe, #4f6afe);
+            transition: width 0.1s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .progress-bar::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            right: 0;
+            background-image: linear-gradient(90deg, 
+                rgba(255, 255, 255, 0.1) 0%, 
+                rgba(255, 255, 255, 0.3) 50%, 
+                rgba(255, 255, 255, 0.1) 100%);
+            background-size: 200% 100%;
+            animation: shimmer 1.5s infinite;
+        }
+        
+        .progress-text {
+            margin-top: 15px;
+            font-size: 1.1rem;
+            color: #a66ffe;
+            text-align: center;
+        }
+        
+        .hacker-text {
+            margin-top: 25px;
+            font-family: 'Courier New', monospace;
+            color: #4f6afe;
+            font-size: 1rem;
+            line-height: 1.4;
+            max-width: 100%;
+            overflow: hidden;
+            border-right: 2px solid #a66ffe;
+            white-space: nowrap;
+            animation: typing 4s steps(40, end), blink-caret 0.75s step-end infinite;
+            text-align: center;
+        }
+        
+        /* Login Screen */
+        #loginScreen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(10, 14, 23, 0.95);
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 999;
+            padding: 20px;
+        }
+        
+        .login-container {
+            background: rgba(15, 23, 42, 0.9);
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 0 30px rgba(100, 70, 255, 0.7);
+            width: 90%;
+            max-width: 350px;
+            text-align: center;
+            animation: fadeIn 0.5s ease-out;
+        }
+        
+        .login-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.6rem;
+            margin-bottom: 25px;
+            background: linear-gradient(90deg, #4f6afe, #a66ffe, #4f6afe);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 10px rgba(100, 70, 255, 0.6);
+        }
+        
+        .input-group {
+            margin-bottom: 20px;
+        }
+        
+        .input-label {
+            display: block;
+            text-align: left;
+            margin-bottom: 8px;
+            font-size: 0.95rem;
+            color: #a66ffe;
+            text-shadow: 0 0 5px rgba(166, 111, 254, 0.5);
+        }
+        
+        .login-input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #4f6afe;
+            border-radius: 8px;
+            background: rgba(15, 23, 42, 0.7);
+            color: white;
+            font-size: 1rem;
+            text-align: center;
+            transition: border-color 0.3s;
+        }
+        
+        .login-input:focus {
+            border-color: #a66ffe;
+            outline: none;
+            box-shadow: 0 0 10px rgba(100, 70, 255, 0.6);
+        }
+        
+        .login-button {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(90deg, #4f6afe, #a66ffe);
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        
+        .login-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(100, 70, 255, 0.7);
+        }
+        
+        /* Prediction Loading Screen */
+        #predictionLoading {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(10, 14, 23, 0.95);
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 998;
+            padding: 20px;
+        }
+        
+        .prediction-loading-content {
+            text-align: center;
+        }
+        
+        .prediction-spinner {
+            width: 80px;
+            height: 80px;
+            border: 5px solid rgba(79, 106, 254, 0.3);
+            border-radius: 50%;
+            border-top-color: #4f6afe;
+            animation: spin 1.5s linear infinite;
+            margin-bottom: 25px;
+        }
+        
+        .prediction-loading-text {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.6rem;
+            color: #a66ffe;
+            text-shadow: 0 0 12px rgba(166, 111, 254, 0.8);
+            margin-bottom: 15px;
+        }
+        
+        .prediction-subtext {
+            color: #a66ffe;
+            font-size: 1.1rem;
+            text-shadow: 0 0 5px rgba(166, 111, 254, 0.5);
+        }
+        
+        /* Main Content */
+        #mainContent {
+            display: none;
+        }
+        
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            padding: 20px;
+            background: rgba(15, 23, 42, 0.8);
+            border-radius: 15px;
+            box-shadow: 0 5px 25px rgba(0, 0, 0, 0.5);
+            animation: slideDown 0.5s ease-out;
+            border: 1px solid rgba(100, 70, 255, 0.3);
+        }
+        
+        .logo-container {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .logo {
+            width: 60px;
+            height: 60px;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 0 15px rgba(100, 70, 255, 0.5);
+        }
+        
+        .logo img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.8rem;
+            font-weight: bold;
+            background: linear-gradient(90deg, #4f6afe, #a66ffe, #4f6afe);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 10px rgba(100, 70, 255, 0.6);
+        }
+        
+        .datetime {
+            text-align: right;
+            font-family: 'Courier New', monospace;
+            color: #a66ffe;
+            font-size: 1rem;
+            text-shadow: 0 0 5px rgba(166, 111, 254, 0.6);
+        }
+        
+        .date {
+            margin-bottom: 5px;
+        }
+        
+        .time {
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+        
+        /* Games Grid */
+        .games-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+        
+        .game-card {
+            background: linear-gradient(145deg, #0c1425, #131a2a);
+            border-radius: 15px;
+            padding: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.5);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            animation: fadeIn 0.5s ease-out;
+            border: 1px solid rgba(100, 70, 255, 0.2);
+        }
+        
+        .game-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(100, 70, 255, 0.4);
+        }
+        
+        .game-icon {
+            width: 70px;
+            height: 70px;
+            border-radius: 15px;
+            overflow: hidden;
+            margin: 0 auto 15px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+            border: 2px solid rgba(100, 70, 255, 0.3);
+        }
+        
+        .game-icon img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .game-name {
+            font-size: 14px;
+            font-weight: 600;
+            text-align: center;
+            margin-bottom: 15px;
+            color: #a66ffe;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            line-height: 1.3;
+            text-shadow: 0 0 5px rgba(166, 111, 254, 0.5);
+        }
+        
+        .win-rate {
+            text-align: center;
+            margin-bottom: 12px;
+            font-size: 18px;
+            font-weight: bold;
+            background: linear-gradient(90deg, #4f6afe, #a66ffe, #4f6afe);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .energy-bar-container {
+            width: 100%;
+            height: 15px;
+            background-color: #1a2439;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 12px;
+            box-shadow: inset 0 0 5px rgba(0, 0, 0, 0.5);
+        }
+        
+        .energy-bar {
+            height: 100%;
+            border-radius: 10px;
+            transition: width 1s ease-in-out;
+        }
+        
+        .gray-bar {
+            background: linear-gradient(90deg, #777, #aaa);
+        }
+        
+        .red-bar {
+            background: linear-gradient(90deg, #ff3333, #ff6666);
+        }
+        
+        .yellow-bar {
+            background: linear-gradient(90deg, #ffcc00, #ffdd55);
+        }
+        
+        .green-bar {
+            background: linear-gradient(90deg, #00cc44, #00ff66);
+        }
+        
+        .prediction-text {
+            text-align: center;
+            font-size: 11px;
+            color: #a66ffe;
+            font-style: italic;
+            margin-top: 5px;
+            text-shadow: 0 0 3px rgba(166, 111, 254, 0.5);
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            padding-top: 20px;
+            color: #6688aa;
+            font-size: 0.9rem;
+            border-top: 1px solid rgba(100, 70, 255, 0.2);
+        }
+        
+        /* Animations */
+        @keyframes pulse {
+            0% {
+                transform: scale(1);
+                box-shadow: 0 0 20px rgba(100, 70, 255, 0.4);
+            }
+            100% {
+                transform: scale(1.05);
+                box-shadow: 0 0 30px rgba(100, 70, 255, 0.7);
+            }
+        }
+        
+        @keyframes glow {
+            0% {
+                text-shadow: 0 0 5px rgba(100, 70, 255, 0.6);
+            }
+            to {
+                text-shadow: 0 0 20px rgba(100, 70, 255, 0.9);
+            }
+        }
+        
+        @keyframes shimmer {
+            0% {
+                background-position: -200% 0;
+            }
+            100% {
+                background-position: 200% 0;
+            }
+        }
+        
+        @keyframes typing {
+            from {
+                width: 0;
+            }
+            to {
+                width: 100%;
+            }
+        }
+        
+        @keyframes blink-caret {
+            from, to {
+                border-color: transparent;
+            }
+            50% {
+                border-color: #a66ffe;
+            }
+        }
+        
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+        
+        @keyframes slideDown {
+            from {
+                transform: translateY(-20px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+        
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+        
+        /* Responsive Design */
+        @media (max-width: 1024px) {
+            .games-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .games-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .app-name {
+                font-size: 1.8rem;
+            }
+            
+            header {
+                flex-direction: column;
+                text-align: center;
+                gap: 15px;
+            }
+            
+            .datetime {
+                text-align: center;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .games-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .app-name {
+                font-size: 1.5rem;
+            }
+            
+            .login-container {
+                padding: 20px;
+            }
+            
+            .login-title {
+                font-size: 1.4rem;
+            }
+            
+            .title {
+                font-size: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div id="loadingScreen">
+        <div class="loading-content">
+            <div class="loading-icon">
+                <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQEEp1x0TmEKBTmGFbM9rzBYjjnv9UtRqp9xwzxie0pUA&s=10" alt="Loading Icon">
+            </div>
+            
+            <div class="app-name">Ck_Slots-VIP</div>
+            
+            <div class="progress-container">
+                <div class="progress-bar" id="progressBar"></div>
+            </div>
+            
+            <div class="progress-text" id="progressText">လုပ်ဆောင်ချက်များ စတင်နေပါသည်...</div>
+            
+            <div class="hacker-text" id="hackerText">> ကမ္ဘာတစ်ဝှမ်းမှ စလော့ဒေတာများ ခွဲခြမ်းစိတ်ဖြာနေသည်...</div>
+        </div>
+    </div>
+    
+    <!-- Login Screen -->
+    <div id="loginScreen">
+        <div class="login-container">
+            <h2 class="login-title">Ck_Slots-VIP</h2>
+            <div class="input-group">
+                <label class="input-label">သင့်၏ Ck_Lottery ID ကိုထည့်ပါ</label>
+                <input type="text" class="login-input" id="userId" placeholder="ဂဏန်း ၅ လုံး သို့မဟုတ် ၆ လုံး" maxlength="6">
+            </div>
+            <button class="login-button" id="loginButton">ဝင်ရောက်ရန်</button>
+        </div>
+    </div>
+    
+    <!-- Prediction Loading Screen -->
+    <div id="predictionLoading">
+        <div class="prediction-loading-content">
+            <div class="prediction-spinner"></div>
+            <div class="prediction-loading-text">စလော့ခန့်မှန်းချက်များ ပြင်ဆင်နေပါသည်...</div>
+            <div class="prediction-subtext">ခေတ္တစောင့်ဆိုင်းပေးပါ</div>
+        </div>
+    </div>
+    
+    <!-- Main Content -->
+    <div id="mainContent">
+        <div class="container">
+            <header>
+                <div class="logo-container">
+                    <div class="logo">
+                        <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQEEp1x0TmEKBTmGFbM9rzBYjjnv9UtRqp9xwzxie0pUA&s=10" alt="App Logo">
+                    </div>
+                    <div class="title">Ck_Slots-VIP</div>
+                </div>
+                
+                <div class="datetime">
+                    <div class="date" id="currentDate">ကြာသပတေးနေ့၊ ဇူလိုင် ၂၀၊ ၂၀၂၃</div>
+                    <div class="time" id="currentTime">၁၂:၄၅:၃၀ PM</div>
+                </div>
+            </header>
+            
+            <div class="games-grid" id="gamesGrid">
+                <!-- Games will be inserted here by JavaScript -->
+            </div>
+            
+            <footer>
+                <p>© 2023 Ck_Slots-VIP | Predictions are for entertainment purposes only</p>
+            </footer>
+        </div>
+    </div>
+
+    <script>
+        // Game data with names and image URLs
+        const games = [
+            { 
+                name: "Gates of Olympus", 
+                imageUrl: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSrq1ctT6oN_ZngiKmqKzo6_TehLx493v8K0hQPHyb12w&s=10" 
+            },
+            { 
+                name: "Starlight Princess 1000", 
+                imageUrl: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSUkxgsDQD6mphTqgbkM7hHafj6QsVYipDR9jTfwBy-5A&s=10" 
+            },
+            { 
+                name: "Starlight Princess", 
+                imageUrl: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSwYEa6KpXZBEm9k5qFd0GmU3h84U79Qv7vMsN4veuV7w&s=10" 
+            },
+            { 
+                name: "Starlight Christmas", 
+                imageUrl: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTbsFMsXW8sgRTcrQdgyHyDvLXQL1qpqiMxuD1HYc6Sfg&s=10" 
+            },
+            { 
+                name: "Sugar Rush", 
+                imageUrl: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSMgr-eA6ka2MArysngLOLeYwD-NiRE42p5E1KNDPkITA&s=10" 
+            },
+            { 
+                name: "Pyramid Bonanza", 
+                imageUrl: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQBOmblwyjqoYItk3NqJfeSupo5qWeTeTmZUx8r6MjkKQ&s=10" 
+            },
+            { 
+                name: "Sweet Bonanza", 
+                imageUrl: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQF6NXcbKypDPL7m645Nb4lLcVIVLrNPTAzrCPwvX8yAg&s=10" 
+            },
+            { 
+                name: "Sweet Bonanza Xmas", 
+                imageUrl: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTP66onV9FZ47vt1fgfGHOo6GnyjwIYWm_ph18WguxU6g&s=10" 
+            },
+            { 
+                name: "Wisdom of Athena", 
+                imageUrl: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSuI-3Pux9MQzhyRoopuXUm7ONUo51tXRBzCmo_n5-ZRQ&s=10" 
+            },
+            { 
+                name: "5 Lions Megaways", 
+                imageUrl: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ5zGM2Xcp9JfSo_P1sT7R1Pz_4q2PaUwAf5-T60FYtGA&s=10" 
+            },
+            { 
+                name: "Wild Bison Charge", 
+                imageUrl: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRXvxx_fBX4AdEH6DZzF9ZGamYi3mdqppGLje-J4Vu6Xw&s=10" 
+            },
+            { 
+                name: "Gates of Gatotkaca", 
+                imageUrl: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSrJ3ufXKGnlzyVWj4g7iIzNZRvHxKfu8bmNz5ear5Vrg&s=10" 
+            },
+            { 
+                name: "Super Ace", 
+                imageUrl: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ1XXcbEqf5admye3nqEZ_R-Krx-eUMjjgzLboyjns3mg&s=10" 
+            },
+            { 
+                name: "Fortune Gems", 
+                imageUrl: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT_ppcyo1o9yTHSogbkghFGiNAhUyRvN2X5dT2UV0jI8w&s=10" 
+            },
+            { 
+                name: "Fortune Gems 2", 
+                imageUrl: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQeeypLA3rzdVAYfV2JYdlAoCu7pNHTOtF2faTDcWhNeA&s=10" 
+            }
+        ];
+        
+        // Initialize the app
+        document.addEventListener('DOMContentLoaded', function() {
+            const progressBar = document.getElementById('progressBar');
+            const progressText = document.getElementById('progressText');
+            const hackerText = document.getElementById('hackerText');
+            const loadingScreen = document.getElementById('loadingScreen');
+            const loginScreen = document.getElementById('loginScreen');
+            const predictionLoading = document.getElementById('predictionLoading');
+            const mainContent = document.getElementById('mainContent');
+            const userIdInput = document.getElementById('userId');
+            const loginButton = document.getElementById('loginButton');
+            
+            // Loading messages in Burmese
+            const messages = [
+                "လုပ်ဆောင်ချက်များ စတင်နေပါသည်...",
+                "ကမ္ဘာတစ်ဝှမ်းမှ စလော့ဆာဗာများနှင့် ချိတ်ဆက်နေသည်...",
+                "ယခင်က ဒေတာများကို ခွဲခြမ်းစိတ်ဖြာနေသည်...",
+                "အနိုင်ရရှိနိုင်မှု ရာခိုင်�နှုန်းများ တွက်ချက်နေသည်...",
+                "နေ့စဉ် ခန့်မှန်းချက်များ ထုတ်လုပ်နေသည်...",
+                "ရလဒ်�များ ပြင်ဆင်နေသည်..."
+            ];
+            
+            const hackerMessages = [
+                "> လုံခြုံရေး protocol များကို ကျော်ဖြတ်�နေသည်...",
+                "> ကမ္ဘာလုံးဆိုင်ရာ စလော့ဒေတာဘေ့စ်များသို့ ဝင်ရောက်နေသည်...",
+                "> အဆင့်မြင့် algorithm များ အလုပ်လုပ်နေသည်...",
+                "> အနိုင်ရသည့် ပုံစံများကို စစ်ဆေးနေသည်...",
+                "> ခန့်မှန်းချက်များ ထုတ်လုပ်�နေသည်...",
+                "> စနစ်အဆင်သင့်ဖြစ်နေပါပြီ"
+            ];
+            
+            let progress = 0;
+            const duration = 3100; // 3.1 seconds
+            const interval = duration / 100;
+            
+            // Start loading animation
+            const timer = setInterval(() => {
+                progress += 1;
+                progressBar.style.width = progress + '%';
+                
+                // Update messages at different progress points
+                if (progress === 20) {
+                    progressText.textContent = messages[1];
+                    hackerText.textContent = hackerMessages[1];
+                } else if (progress === 40) {
+                    progressText.textContent = messages[2];
+                    hackerText.textContent = hackerMessages[2];
+                } else if (progress === 60) {
+                    progressText.textContent = messages[3];
+                    hackerText.textContent = hackerMessages[3];
+                } else if (progress === 80) {
+                    progressText.textContent = messages[4];
+                    hackerText.textContent = hackerMessages[4];
+                }
+                
+                if (progress >= 100) {
+                    clearInterval(timer);
+                    progressText.textContent = messages[5];
+                    hackerText.textContent = hackerMessages[5];
+                    
+                    // Wait a bit then show login screen
+                    setTimeout(() => {
+                        loadingScreen.style.opacity = '0';
+                        setTimeout(() => {
+                            loadingScreen.style.display = 'none';
+                            loginScreen.style.display = 'flex';
+                        }, 500);
+                    }, 500);
+                }
+            }, interval);
+            
+            // Login button event
+            loginButton.addEventListener('click', function() {
+                const userId = userIdInput.value.trim();
+                
+                // Check if user ID is 5 or 6 digits
+                if (userId.length >= 5 && userId.length <= 6 && !isNaN(userId)) {
+                    loginScreen.style.display = 'none';
+                    predictionLoading.style.display = 'flex';
+                    
+                    // Show prediction loading for 3.1 seconds
+                    setTimeout(() => {
+                        predictionLoading.style.display = 'none';
+                        mainContent.style.display = 'block';
+                        initMainApp();
+                    }, 3100);
+                } else {
+                    alert('ကျေးဇူးပြု၍ ဂဏန်း ၅ လုံး သို့မဟုတ် ၆ လုံး ထည့်ပါ');
+                }
+            });
+            
+            // Allow pressing Enter to login
+            userIdInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    loginButton.click();
+                }
+            });
+            
+            // Initialize main app
+            function initMainApp() {
+                // Start clock
+                updateClock();
+                setInterval(updateClock, 1000);
+                
+                // Generate game cards
+                generateGameCards();
+            }
+            
+            // Update clock function with Burmese format
+            function updateClock() {
+                const now = new Date();
+                
+                // Format date in Burmese style
+                const days = ['တနင်္ဂနွေ', 'တနင်္လာ', 'အင်္ဂါ', 'ဗုဒ္ဓဟူး', 'ကြာသပတေး', 'သောကြာ', 'စနေ'];
+                const months = ['ဇန်နဝါရီ', 'ဖေဖော်ဝါရီ', 'မတ်', 'ဧပြီ', 'မေ', 'ဇွန်', 'ဇူလိုင်', 'ဩဂုတ်', 'စက်တင်ဘာ', 'အောက်တိုဘာ', 'နိုဝင်ဘာ', 'ဒီဇင်ဘာ'];
+                
+                const day = days[now.getDay()];
+                const date = now.getDate();
+                const month = months[now.getMonth()];
+                const year = now.getFullYear();
+                
+                // Format time in 12-hour format with AM/PM
+                let hours = now.getHours();
+                const ampm = hours >= 12 ? 'PM' : 'AM';
+                hours = hours % 12;
+                hours = hours ? hours : 12; // the hour '0' should be '12'
+                const minutes = now.getMinutes().toString().padStart(2, '0');
+                const seconds = now.getSeconds().toString().padStart(2, '0');
+                
+                document.getElementById('currentDate').textContent = `${day}၊ ${month} ${date}၊ ${year}`;
+                document.getElementById('currentTime').textContent = `${hours}:${minutes}:${seconds} ${ampm}`;
+            }
+            
+            // Generate game cards with predictions (max 81%)
+            function generateGameCards() {
+                const gamesGrid = document.getElementById('gamesGrid');
+                
+                // Use date as seed for consistent daily results
+                const today = new Date();
+                const seed = today.getFullYear() * 10000 + (today.getMonth() + 1) * 100 + today.getDate();
+                
+                games.forEach(game => {
+                    // Generate consistent percentage based on game name and date (max 81%)
+                    const percent = generateDailyPercentage(game.name, seed);
+                    
+                    // Create game card
+                    const gameCard = document.createElement('div');
+                    gameCard.className = 'game-card';
+                    
+                    // Determine color class based on percentage
+                    let colorClass = '';
+                    if (percent <= 10) colorClass = 'gray-bar';
+                    else if (percent <= 30) colorClass = 'red-bar';
+                    else if (percent <= 60) colorClass = 'yellow-bar';
+                    else colorClass = 'green-bar';
+                    
+                    gameCard.innerHTML = `
+                        <div class="game-icon">
+                            <img src="${game.imageUrl}" alt="${game.name}">
+                        </div>
+                        <div class="game-name">${game.name}</div>
+                        <div class="win-rate">${percent}% အနိုင်ရနိုင်ခြေ</div>
+                        <div class="energy-bar-container">
+                            <div class="energy-bar ${colorClass}" style="width: ${percent}%"></div>
+                        </div>
+                        <div class="prediction-text">ယနေ့၏ ကမ္ဘာလုံးဆိုင်ရာ ဒေတာအရ</div>
+                    `;
+                    
+                    gamesGrid.appendChild(gameCard);
+                });
+            }
+            
+            // Generate a consistent daily percentage based on game name and date (max 81%)
+            function generateDailyPercentage(gameName, seed) {
+                // Simple hash function for consistency
+                let hash = 0;
+                for (let i = 0; i < gameName.length; i++) {
+                    hash = (hash << 5) - hash + gameName.charCodeAt(i);
+                    hash |= 0; // Convert to 32bit integer
+                }
+                
+                // Combine with seed and ensure value between 1-81
+                const combined = Math.abs(hash + seed) % 81 + 1;
+                return combined;
+            }
+        });
+    </script>
+</body>
+</html>
